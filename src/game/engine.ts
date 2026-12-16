@@ -26,7 +26,40 @@ export function initialState(): GameState {
     scores: emptyScores(),
     history: [],
     returnTo: "title",
+    paused: null,
+    seed: 1,
   };
+}
+
+const GAME_SCREENS: GameState["screen"][] = ["role", "phase", "blackout", "scene"];
+
+/** Small deterministic PRNG (mulberry32). */
+function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hash(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** Answers of a scene in a shuffled order, stable for one game (same seed). */
+export function shuffledChoices(scene: Scene, seed: number): Scene["choices"] {
+  const out = [...scene.choices];
+  const rand = rng(hash(scene.id) ^ seed);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 }
 
 export function currentScene(state: GameState): Scene {
@@ -36,7 +69,19 @@ export function currentScene(state: GameState): Scene {
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case "start":
-      return { ...initialState(), screen: "role" };
+      return { ...initialState(), screen: "role", seed: action.seed ?? 1 };
+
+    case "home": {
+      let paused = state.paused;
+      if (GAME_SCREENS.includes(state.screen)) paused = state.screen;
+      else if (state.screen === "results") paused = null;
+      else if ((state.screen === "checklist" || state.screen === "contacts") && GAME_SCREENS.includes(state.returnTo))
+        paused = state.returnTo;
+      return { ...state, screen: "title", paused, returnTo: "title" };
+    }
+
+    case "resume":
+      return state.paused ? { ...state, screen: state.paused, paused: null } : state;
 
     case "pickRole":
       return { ...state, role: action.role, screen: "phase", sceneId: FIRST_SCENE, pickedId: null };
@@ -131,7 +176,7 @@ export function loadState(): GameState {
     // Refresh max values in case the story changed.
     const max = maxScores();
     for (const p of PHASES) saved.scores[p] = { points: saved.scores[p]?.points ?? 0, max: max[p] };
-    return saved;
+    return { ...initialState(), ...saved };
   } catch {
     return initialState();
   }

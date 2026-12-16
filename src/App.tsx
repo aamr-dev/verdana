@@ -30,7 +30,12 @@ export default function App() {
   switch (state.screen) {
     case "title":
       content = (
-<Title onStart={() => dispatch({ type: "start" })} onOpen={open} />
+        <Title
+          canResume={state.paused !== null}
+          onStart={() => dispatch({ type: "start", seed: Math.floor(Math.random() * 2 ** 31) })}
+          onResume={() => dispatch({ type: "resume" })}
+          onOpen={open}
+        />
       );
       break;
     case "role":
@@ -48,6 +53,7 @@ export default function App() {
           scene={scene}
           role={state.role}
           pickedId={state.pickedId}
+          seed={state.seed}
           isLast={scene.next === END || scene.id === STORY[STORY.length - 1].id}
           onChoose={(choiceId) => dispatch({ type: "choose", choiceId })}
           onContinue={() => dispatch({ type: "continue" })}
@@ -71,7 +77,10 @@ export default function App() {
     <div className="app">
       {showTopbar && (
         <header className="topbar no-print">
-          <img className="topbar__mark" src={mark} alt="Verdana" />
+          <button className="topbar__home" onClick={() => dispatch({ type: "home" })} aria-label="Back to home">
+            <img className="topbar__mark" src={mark} alt="" />
+            <span className="t-small">Home</span>
+          </button>
           {state.screen !== "checklist" && state.screen !== "contacts" && (
             <button className="btn btn--ghost btn--small" onClick={() => open("checklist")}>
               Checklist

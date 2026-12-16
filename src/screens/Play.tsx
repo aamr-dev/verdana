@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { TriangleAlert } from "lucide-react";
 import { Icon } from "../components/Icon";
 import { PhasePill } from "../components/PhasePill";
 import { Progress } from "../components/Progress";
+import { shuffledChoices } from "../game/engine";
 import type { Outcome, Role, Scene } from "../game/types";
 
 const OUTCOME_TITLE: Record<Outcome, string> = {
@@ -15,14 +16,16 @@ interface Props {
   scene: Scene;
   role: Role | null;
   pickedId: string | null;
+  seed: number;
   isLast: boolean;
   onChoose: (id: string) => void;
   onContinue: () => void;
 }
 
-export function Play({ scene, role, pickedId, isLast, onChoose, onContinue }: Props) {
+export function Play({ scene, role, pickedId, seed, isLast, onChoose, onContinue }: Props) {
   const picked = scene.choices.find((c) => c.id === pickedId) ?? null;
   const text = (role && scene.roleText?.[role]) || scene.text;
+  const choices = useMemo(() => shuffledChoices(scene, seed), [scene, seed]);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -58,7 +61,7 @@ export function Play({ scene, role, pickedId, isLast, onChoose, onContinue }: Pr
       </section>
 
       <div className="choices" role="group" aria-label="Your choice">
-        {scene.choices.map((c, i) => (
+        {choices.map((c, i) => (
           <button
             key={c.id}
             className={`choice${picked && picked.id !== c.id ? " is-faded" : ""}${picked?.id === c.id ? " is-picked" : ""}`}

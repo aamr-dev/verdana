@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialState, maxScores, percent, reducer, themeFor, totalPercent } from "./engine";
+import { initialState, maxScores, percent, reducer, shuffledChoices, themeFor, totalPercent } from "./engine";
 import { FIRST_SCENE, PHASES, SCENES, STORY } from "./story";
 import { END, type GameState } from "./types";
 
@@ -78,6 +78,27 @@ describe("story integrity", () => {
   });
 });
 
+describe("answer order", () => {
+  it("keeps the same answers, in a stable order for one game", () => {
+    for (const scene of STORY) {
+      const a = shuffledChoices(scene, 123);
+      expect(a.map((c) => c.id).sort()).toEqual(scene.choices.map((c) => c.id).sort());
+      expect(shuffledChoices(scene, 123)).toEqual(a);
+    }
+  });
+
+  it("does not always put the best answer first", () => {
+    for (const seed of [1, 99, 2024]) {
+      const positions = STORY.map((scene) => {
+        const best = Math.max(...scene.choices.map((c) => c.points));
+        return shuffledChoices(scene, seed).findIndex((c) => c.points === best);
+      });
+      expect(new Set(positions).size).toBeGreaterThan(1);
+      expect(positions.filter((p) => p === 0).length).toBeLessThan(STORY.length * 0.7);
+    }
+  });
+});
+
 describe("reducer", () => {
   it("starts on the title screen", () => {
     expect(initialState().screen).toBe("title");
@@ -149,6 +170,45 @@ describe("reducer", () => {
     s = reducer(s, { type: "open", page: "contacts" });
     s = reducer(s, { type: "back" });
     expect(s.screen).toBe("results");
+  });
+
+  it("goes home mid-game and resumes at the same place", () => {
+    let s = reducer(reducer(initialState(), { type: "start", seed: 42 }), { type: "pickRole", role: "lab" });
+    s = reducer(s, { type: "continue" });
+    s = reducer(s, { type: "choose", choiceId: bestChoiceId(s) });
+    const before = s;
+    s = reducer(s, { type: "home" });
+    expect(s.screen).toBe("title");
+    expect(s.paused).toBe("scene");
+    s = reducer(s, { type: "resume" });
+    expect(s.screen).toBe("scene");
+    expect(s.sceneId).toBe(before.sceneId);
+    expect(s.pickedId).toBe(before.pickedId);
+    expect(s.scores).toEqual(before.scores);
+    expect(s.paused).toBeNull();
+  });
+
+  it("resumes the game when going home from the checklist opened mid-game", () => {
+    let s = reducer(reducer(initialState(), { type: "start" }), { type: "pickRole", role: "lab" });
+    s = reducer(s, { type: "continue" });
+    s = reducer(s, { type: "open", page: "checklist" });
+    s = reducer(s, { type: "home" });
+    expect(s.paused).toBe("scene");
+  });
+
+  it("has nothing to resume after the results", () => {
+    let { s } = playThrough("best");
+    s = reducer(s, { type: "home" });
+    expect(s.paused).toBeNull();
+    expect(reducer(s, { type: "resume" }).screen).toBe("title");
+  });
+
+  it("starting a new game clears the paused one", () => {
+    let s = reducer(reducer(initialState(), { type: "start" }), { type: "pickRole", role: "lab" });
+    s = reducer(s, { type: "home" });
+    s = reducer(s, { type: "start", seed: 7 });
+    expect(s.paused).toBeNull();
+    expect(s.history).toHaveLength(0);
   });
 
   it("computes percentages safely", () => {

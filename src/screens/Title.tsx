@@ -3,11 +3,13 @@ import { PhasePill } from "../components/PhasePill";
 import { PHASES } from "../game/story";
 
 interface Props {
+  canResume: boolean;
   onStart: () => void;
+  onResume: () => void;
   onOpen: (page: "checklist" | "contacts") => void;
 }
 
-export function Title({ onStart, onOpen }: Props) {
+export function Title({ canResume, onStart, onResume, onOpen }: Props) {
   return (
     <main className="screen">
       <img className="logo" src={logo} alt="Verdana" />
@@ -27,8 +29,13 @@ export function Title({ onStart, onOpen }: Props) {
         </div>
       </section>
       <div className="stack">
-        <button className="btn btn--block btn--primary" onClick={onStart}>
-          Start the game
+        {canResume && (
+          <button className="btn btn--primary btn--block" onClick={onResume}>
+            Continue my game
+          </button>
+        )}
+        <button className={`btn btn--block ${canResume ? "btn--ghost" : "btn--primary"}`} onClick={onStart}>
+          {canResume ? "Start a new game" : "Start the game"}
         </button>
         <div className="row">
           <button className="btn btn--ghost btn--small" onClick={() => onOpen("checklist")}>

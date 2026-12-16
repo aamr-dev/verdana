@@ -104,6 +104,19 @@ button {
 }
 
 .topbar__mark { width: 36px; height: 36px; display: block; }
+.topbar__home {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  border-radius: var(--radius-md);
+  color: var(--ink-muted);
+}
+.topbar__home:hover { color: var(--ink); }
 
 .card {
   background: var(--surface-raised);
@@ -164,9 +177,19 @@ button {
 }
 
 /* ---------- Print (checklist & contacts) ---------- */
+@page { margin: 14mm; }
+
 @media print {
   :root { --surface: #fff; --surface-raised: #fff; }
+  html, body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   .no-print { display: none !important; }
   .app { padding: 0; }
-  .card { break-inside: avoid; }
+  .screen { gap: var(--space-4); max-width: none; animation: none; }
+  .card,
+  .check-section { break-inside: avoid; page-break-inside: avoid; }
+  .check-section { padding: var(--space-4) var(--space-6); gap: var(--space-2); }
+  .check-list { gap: 0; }
 }

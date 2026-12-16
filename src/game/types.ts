@@ -77,10 +77,16 @@ export interface GameState {
   history: { sceneId: SceneId; choiceId: string }[];
   /** Where the revision pages go back to. */
   returnTo: Screen;
+  /** Game screen left when the player went back home; lets them resume. */
+  paused: Screen | null;
+  /** Per-game seed that shuffles the order of the answers. */
+  seed: number;
 }
 
 export type Action =
-  | { type: "start" }
+  | { type: "start"; seed?: number }
+  | { type: "home" }
+  | { type: "resume" }
   | { type: "pickRole"; role: Role }
   | { type: "choose"; choiceId: string }
   | { type: "continue" }
