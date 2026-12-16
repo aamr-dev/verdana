@@ -23,7 +23,10 @@ export function Checklist({ onBack }: { onBack: () => void }) {
       <div className="stack">
         <span className="t-label muted">Stay Rooted</span>
         <h1 className="t-h1">your blackout checklist</h1>
-        <p className="t-body muted">Tick what's done. Your ticks stay on this device.</p>
+        <p className="t-body muted">
+          <span className="no-print">Tick what's done here, your ticks stay on this device. Printed copies come out blank, to tick by hand.</span>
+          <span className="print-only">Tick each line by hand once it's done.</span>
+        </p>
       </div>
 
       {CHECKLIST.map((section) => (
