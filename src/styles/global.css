@@ -1,0 +1,172 @@
+@import "./tokens.css";
+
+@font-face {
+  font-family: "Fraunces Soft";
+  src: url("../assets/fonts/Fraunces-Soft-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Manrope";
+  src: url("../assets/fonts/Manrope-Variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 25px;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 600ms ease, color 600ms ease;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--leaf-deep);
+  outline-offset: 3px;
+}
+
+/* ---------- Type styles (tokens.json → type.groups) ---------- */
+.t-display { font-family: var(--font-display); font-weight: 600; font-size: 60px; line-height: 64px; }
+.t-h1 { font-family: var(--font-display); font-weight: 600; font-size: 38px; line-height: 44px; }
+.t-h2 { font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: 32px; }
+.t-lead { font-size: 19px; line-height: 28px; font-weight: 500; }
+.t-body { font-size: 16px; line-height: 25px; font-weight: 400; }
+.t-small { font-size: 13px; line-height: 18px; font-weight: 500; }
+.t-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.muted { color: var(--ink-muted); }
+
+@media (max-width: 480px) {
+  .t-display { font-size: 44px; line-height: 48px; }
+  .t-h1 { font-size: 30px; line-height: 36px; }
+}
+
+/* ---------- Layout ---------- */
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-6) var(--space-4) var(--space-10);
+}
+
+.screen {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  animation: rise 400ms ease both;
+}
+
+.topbar {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.topbar__mark { width: 36px; height: 36px; display: block; }
+
+.card {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.card--mint { background: var(--mint); border-color: transparent; }
+
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  min-height: 52px;
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-decoration: none;
+  background: var(--surface-raised);
+  color: var(--ink);
+  transition: transform 120ms ease, filter 120ms ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn--primary { background: var(--leaf); color: var(--on-leaf); }
+.btn--sun { background: var(--sun); color: var(--on-sun); }
+.btn--lilac { background: var(--lilac); color: var(--on-lilac); }
+.btn--ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.btn--small { min-height: 40px; padding: var(--space-2) var(--space-4); font-size: 14px; }
+.btn--block { width: 100%; }
+.btn:hover { filter: brightness(1.04); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------- Print (checklist & contacts) ---------- */
+@media print {
+  :root { --surface: #fff; --surface-raised: #fff; }
+  .no-print { display: none !important; }
+  .app { padding: 0; }
+  .card { break-inside: avoid; }
+}
